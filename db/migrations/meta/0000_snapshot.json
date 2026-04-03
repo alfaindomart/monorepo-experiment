@@ -1,5 +1,5 @@
 {
-  "id": "1316eb7a-010e-412c-b863-82be9e56600d",
+  "id": "0318f7f6-0988-4684-8ad9-4e750bdf319a",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1464,7 +1464,7 @@
           "name": "role_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "settings": {
           "name": "settings",

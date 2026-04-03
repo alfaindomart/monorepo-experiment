@@ -173,6 +173,8 @@ export async function sendOTP(
     type: "sign-in" | "email-verification" | "forget-password";
   },
 ) {
+  console.log("sending otp");
+  console.log(env.ENVIRONMENT);
   if (env.ENVIRONMENT === "development") {
     console.log(`OTP code for ${options.email}: ${options.otp}`);
   }

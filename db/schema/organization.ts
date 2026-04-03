@@ -9,7 +9,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { user } from "./user";
+import { user } from "./users";
 
 /**
  * Organizations table for Better Auth organization plugin.
@@ -35,7 +35,7 @@ export type NewOrganization = typeof organization.$inferInsert;
 
 /**
  * Organization membership table for Better Auth organization plugin.
- * Links users to organizations with specific roles.
+ * Links user to organizations with specific roles.
  *
  * Role values (Better Auth defaults):
  * - "owner": Full control, can delete organization
@@ -64,8 +64,8 @@ export const member = pgTable(
       .notNull(),
   },
   (table) => [
-    unique("member_user_org_unique").on(table.userId, table.organizationId),
-    index("member_user_id_idx").on(table.userId),
+    unique("member_users_org_unique").on(table.userId, table.organizationId),
+    index("member_users_id_idx").on(table.userId),
     index("member_organization_id_idx").on(table.organizationId),
   ],
 );

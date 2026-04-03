@@ -49,7 +49,8 @@ export type NewRoles = typeof roles.$inferInsert;
 
 /**
  * User accounts table.
- * Matches to the `user` table in Better Auth.
+ * Matches to the `user` table in Better Auth. YES IT CONFLICT WITH POSTGESQL RESERVED KEYWORD BUT IT'S FINE,
+ * CHANGING THE NAME WILL BREAK BETTER-AUTH
  */
 export const user = pgTable(
   "user",
@@ -67,16 +68,14 @@ export const user = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
-    roleId: uuid()
-      .notNull()
-      .references(() => roles.id),
+    roleId: uuid().references(() => roles.id),
     settings: jsonb().$type<Record<string, unknown>>(),
   },
   (table) => [uniqueIndex("emailUniqueIndex").on(lower(table.email))],
 );
 
-export type User = typeof user.$inferSelect;
-export type NewUser = typeof user.$inferInsert;
+export type user = typeof user.$inferSelect;
+export type Newuser = typeof user.$inferInsert;
 
 /**
  * Stores user session data for authentication.

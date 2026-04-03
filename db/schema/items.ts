@@ -8,7 +8,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { user } from "./user";
+import { user } from "./users";
 
 export const collections = pgTable("collections", {
   id: uuid().primaryKey().defaultRandom(),

@@ -6,6 +6,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 import { anonymous, organization } from "better-auth/plugins";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { eq } from "drizzle-orm";
 import { sendOTP, sendPasswordReset, sendVerificationEmail } from "./email";
 import type { Env } from "./env";
 
@@ -35,7 +36,7 @@ type AuthEnv = Pick<
  *
  * Key behaviors:
  * - Uses custom 'identity' table instead of default 'account' model for OAuth accounts
- * - Allows users to create up to 5 organizations with 'owner' role as creator
+ * - Allows user to create up to 5 organizations with 'owner' role as creator
  * - Delegates ID generation to database (schema defaults to gen_random_uuid)
  * - Supports anonymous authentication alongside email/password and Google OAuth
  *
@@ -57,11 +58,46 @@ export function createAuth(
   db: DB,
   env: AuthEnv,
 ): ReturnType<typeof betterAuth> {
+  const getDefaultRoleId = async () => {
+    const [existingDefaultRole] = await db
+      .select({ id: Db.roles.id })
+      .from(Db.roles)
+      .where(eq(Db.roles.name, "user"))
+      .limit(1);
+
+    if (existingDefaultRole) {
+      return existingDefaultRole.id;
+    }
+
+    const [createdDefaultRole] = await db
+      .insert(Db.roles)
+      .values({
+        name: "user",
+        description: "Default role for authenticated user",
+        isAdmin: false,
+      })
+      .onConflictDoNothing()
+      .returning({ id: Db.roles.id });
+
+    if (createdDefaultRole) {
+      return createdDefaultRole.id;
+    }
+
+    const [fallbackRole] = await db.select({ id: Db.roles.id }).from(Db.roles);
+
+    if (fallbackRole) {
+      return fallbackRole.id;
+    }
+
+    throw new Error("Unable to resolve a default role for auth user creation");
+  };
+
   // Extract domain from APP_ORIGIN for passkey rpID
   const appUrl = new URL(env.APP_ORIGIN);
   const rpID = appUrl.hostname;
 
   return betterAuth({
+    debug: true,
     baseURL: `${env.APP_ORIGIN}/api/auth`,
     trustedOrigins: [env.APP_ORIGIN],
     secret: env.BETTER_AUTH_SECRET,
@@ -82,6 +118,25 @@ export function createAuth(
 
     account: {
       modelName: "identity",
+    },
+
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            if ("roleId" in user && user.roleId) {
+              return { data: user };
+            }
+
+            return {
+              data: {
+                ...user,
+                roleId: await getDefaultRoleId(),
+              },
+            };
+          },
+        },
+      },
     },
 
     // Email and password authentication
@@ -124,6 +179,8 @@ export function createAuth(
       }),
       emailOTP({
         async sendVerificationOTP({ email, otp, type }) {
+          console.log("better auth send otp");
+          console.log(env.ENVIRONMENT);
           await sendOTP(env, { email, otp, type });
         },
         otpLength: 6,
@@ -166,7 +223,7 @@ export function createAuth(
 
         // Clear stale hint cookie on session check when session is invalid
         // Only run on /get-session where ctx.context.session is reliably populated
-        // This handles: expired sessions, revoked sessions, deleted users
+        // This handles: expired sessions, revoked sessions, deleted user
         if (ctx.path === "/get-session" && !ctx.context.session) {
           const cookies = ctx.request?.headers.get("cookie") ?? "";
           const hasHintCookie = cookies

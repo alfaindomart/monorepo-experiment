@@ -63,6 +63,9 @@ export function OtpVerification({
         otp,
       });
 
+      console.log("otp submit result", result);
+      console.log("otp submit error", result.error);
+
       if (result.data) {
         onSuccess();
       } else if (result.error) {

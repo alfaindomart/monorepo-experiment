@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organization } from "./organization";
 import { team } from "./team";
-import { user } from "./user";
+import { user } from "./users";
 
 /**
  * Invitation status enum matching Better Auth's expected values.

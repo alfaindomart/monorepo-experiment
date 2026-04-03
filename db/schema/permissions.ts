@@ -1,6 +1,6 @@
 import { boolean, pgTable, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { collections } from "./items";
-import { roles } from "./user";
+import { roles } from "./users";
 
 export const permissions = pgTable(
   "permissions",

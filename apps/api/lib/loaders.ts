@@ -10,9 +10,9 @@
  * ```
  */
 
+import { user } from "@repo/db/schema/users";
 import DataLoader from "dataloader";
 import { inArray } from "drizzle-orm";
-import { user } from "@repo/db/schema/user.js";
 import type { TRPCContext } from "./context";
 
 // The list of data loader keys to be used with the context cache

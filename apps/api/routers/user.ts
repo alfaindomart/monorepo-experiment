@@ -36,7 +36,7 @@ export const userRouter = router({
     .query(() => {
       // TODO: Implement user listing logic
       return {
-        users: [],
+        user: [],
         nextCursor: null,
       };
     }),

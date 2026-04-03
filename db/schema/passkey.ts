@@ -10,7 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { user } from "./user";
+import { user } from "./users";
 
 /**
  * Passkey credential store.
@@ -47,7 +47,7 @@ export const passkey = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("passkey_user_id_idx").on(table.userId)],
+  (table) => [index("passkey_users_id_idx").on(table.userId)],
 );
 
 export type Passkey = typeof passkey.$inferSelect;

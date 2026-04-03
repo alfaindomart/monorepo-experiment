@@ -157,7 +157,7 @@ CREATE TABLE "user" (
 	"is_anonymous" boolean DEFAULT false NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"role_id" uuid NOT NULL,
+	"role_id" uuid,
 	"settings" jsonb,
 	CONSTRAINT "user_email_unique" UNIQUE("email")
 );

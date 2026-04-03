@@ -10,7 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { organization } from "./organization";
-import { user } from "./user";
+import { user } from "./users";
 
 /**
  * Teams table for Better Auth teams plugin.
@@ -40,7 +40,7 @@ export type NewTeam = typeof team.$inferInsert;
 
 /**
  * Team membership table for Better Auth teams plugin.
- * Links users to teams within organizations.
+ * Links user to teams within organizations.
  */
 export const teamMember = pgTable(
   "team_member",
